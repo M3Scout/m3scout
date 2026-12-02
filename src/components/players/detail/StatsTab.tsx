@@ -341,7 +341,7 @@ export function StatsTab({ playerId, playerPosition, playerName }: StatsTabProps
           passes_completed: ps.accurate_passes,
           passes_failed: ps.total_passes,
           progressive_passes: (ps as any).progressive_passes ?? 0,
-          passes_total: ps.accurate_passes + ps.total_passes + ((ps as any).progressive_passes ?? 0),
+          passes_total: ps.accurate_passes + ps.total_passes, // progressivos já estão nos certos
           key_passes: ps.key_passes,
           chances_created: ps.chances_created,
           crosses_success: ps.crosses_success,

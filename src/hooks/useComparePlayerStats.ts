@@ -294,7 +294,7 @@ export function useComparePlayerStats(params: {
           passes_completed: safeInt(ps.accurate_passes),
           passes_failed:    safeInt(ps.total_passes),
           progressive_passes: safeInt(ps.progressive_passes),
-          passes_total:     safeInt(ps.accurate_passes) + safeInt(ps.total_passes) + safeInt(ps.progressive_passes),
+          passes_total:     safeInt(ps.accurate_passes) + safeInt(ps.total_passes), // progressivos já estão nos certos
           key_passes:       safeInt(ps.key_passes),
           chances_created:  safeInt(ps.chances_created),
           crosses_success:  safeInt(ps.crosses_success),

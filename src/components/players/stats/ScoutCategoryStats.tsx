@@ -227,7 +227,7 @@ const DERIVED_FAILED_MAP: Record<
  * total verdadeiro. O total real é success + falha, calculado aqui.
  */
 const DERIVED_SUM_MAP: Record<string, string[]> = {
-  passes_total_derived:        ["accurate_passes",      "total_passes", "progressive_passes"],
+  passes_total_derived:        ["accurate_passes",      "total_passes"], // progressivos já estão nos certos
   dribbles_total_derived:      ["successful_dribbles",  "total_dribbles"],
   ground_duels_total_derived:  ["ground_duels_won",     "ground_duels_total"],
   aerial_duels_total_derived:  ["aerial_duels_won",     "aerial_duels_total"],

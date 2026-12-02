@@ -82,7 +82,7 @@ function normalizeLiveStat(raw: Record<string, any>, minutes: number): MatchDeri
     passes_completed:   passComp,
     passes_failed:      passFailed,
     progressive_passes: progPass,
-    passes_total:       passComp + passFailed + progPass,
+    passes_total:       passComp + passFailed, // progressivos já estão nos certos
     key_passes:         raw.key_passes ?? 0,
     chances_created:    raw.chances_created ?? 0,
     crosses_success:    raw.crosses_success ?? 0,
@@ -151,7 +151,7 @@ function normalizePlayerStat(ps: Record<string, any>): MatchDerivedStats {
     passes_completed:   ps.accurate_passes ?? 0,
     passes_failed:      ps.total_passes ?? 0,        // total_passes = FAILED
     progressive_passes: ps.progressive_passes ?? 0,
-    passes_total:       (ps.accurate_passes ?? 0) + (ps.total_passes ?? 0) + (ps.progressive_passes ?? 0),
+    passes_total:       (ps.accurate_passes ?? 0) + (ps.total_passes ?? 0), // progressivos já estão nos certos
     key_passes:         ps.key_passes ?? 0,
     chances_created:    ps.chances_created ?? 0,
     crosses_success:    ps.crosses_success ?? 0,

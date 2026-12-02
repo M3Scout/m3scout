@@ -44,7 +44,7 @@ export interface MatchDerivedStats {
   passes_completed: number;
   passes_failed: number; // from pass_total events
   progressive_passes: number;
-  passes_total: number; // derived: completed + failed + progressive
+  passes_total: number; // derived: completed + failed (progressivos já estão nos certos)
   key_passes: number;
   chances_created: number;
   crosses_success: number;
@@ -383,7 +383,7 @@ export function usePlayerMatchStats({
         passes_completed: stats?.passes_completed ?? 0,
         passes_failed: stats?.passes_total ?? 0,
         progressive_passes: (stats as any)?.progressive_passes ?? 0,
-        passes_total: (stats?.passes_completed ?? 0) + (stats?.passes_total ?? 0) + ((stats as any)?.progressive_passes ?? 0),
+        passes_total: (stats?.passes_completed ?? 0) + (stats?.passes_total ?? 0), // progressivos já estão nos certos
         key_passes: stats?.key_passes ?? 0,
         chances_created: stats?.chances_created ?? 0,
         crosses_success: stats?.crosses_success ?? 0,
