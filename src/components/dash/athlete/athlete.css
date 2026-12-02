@@ -51,7 +51,9 @@
 .m3v .pf-sub b{color:var(--ink)}
 .m3v .pf-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .m3v .pf-kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.m3v .pf-kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.m3v .pf-kpis.k8{grid-template-columns:repeat(8,minmax(0,1fr))}
-.m3v .pf-k{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:20px 20px 18px;border-radius:22px;background:var(--g1)}
+.m3v .pf-k{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:20px 20px 18px;border-radius:22px;background:var(--g1);container-type:inline-size}
+/* número longo (ex.: 3.042 minutos) encolhe para caber no card sem invadir o índice */
+.m3v .pf-kpis.k8 .pf-k .od{font-size:min(clamp(34px,3.2vw,50px),26cqi);max-width:calc(100% - 26px)}
 .m3v .pf-k>span:first-child,.m3v .pf-k .od{font-size:clamp(34px,3.2vw,50px);font-weight:800;line-height:1;letter-spacing:-.04em}
 .m3v .pf-k small{order:-1;font-size:12px;font-weight:600;color:var(--l3)}
 .m3v .pf-k>span+small{order:0}
