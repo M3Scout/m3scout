@@ -7,6 +7,7 @@ import {
   fromPlayerStatsRow,
   pairTotal,
   percentOf,
+  sumStats,
 } from "./statFormulas";
 
 describe("helpers", () => {
@@ -120,5 +121,17 @@ describe("fromManualStatsRow (manual_player_stats)", () => {
     expect(m.passes_total).toBe(40);
     expect(m.duels_total).toBe(6);
     expect(m.ground_duels_total).toBe(4);
+  });
+});
+
+describe("sumStats", () => {
+  it("soma linhas convertidas mantendo os totais coerentes", () => {
+    const a = fromPlayerStatsRow({ matches: 2, minutes: 180, accurate_passes: 30, total_passes: 10, duels_won: 3, total_duels: 2 });
+    const b = fromPlayerStatsRow({ matches: 1, minutes: 70, accurate_passes: 6, total_passes: 0, duels_won: 2, total_duels: 0 });
+    const t = sumStats([a, b]);
+    expect(t.matches).toBe(3);
+    expect(t.minutes).toBe(250);
+    expect(t.passes_total).toBe(46);
+    expect(t.duels_total).toBe(7);
   });
 });

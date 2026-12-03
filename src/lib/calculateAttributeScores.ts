@@ -9,6 +9,7 @@
  */
 
 import type { MatchDerivedStats } from "@/hooks/usePlayerMatchStats";
+import { fromPlayerStatsRow, sumStats } from "@/lib/statFormulas";
 
 export interface AttributeScoreOutput {
   ata: number;
@@ -157,4 +158,13 @@ export function calculateAttributeScores(
              drs, drf, fd, pf, posL, tkl, stl, rcv, int_, clr, blk, wdb,
              gdW, gdL, adW, adL, fc, yc, rc },
   };
+}
+
+/**
+ * Mesmo motor das notas salvas, aplicado a linhas cruas de player_stats
+ * (usado quando a tela precisa calcular na hora, ex.: filtro por competição).
+ */
+export function calculateAttributeScoresFromPlayerStats(rows: object[]): AttributeScoreOutput {
+  const total = sumStats((rows ?? []).map((r) => fromPlayerStatsRow(r)));
+  return calculateAttributeScores(total, total.minutes);
 }

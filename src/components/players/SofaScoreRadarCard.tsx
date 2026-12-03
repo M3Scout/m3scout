@@ -33,7 +33,8 @@ import {
   getConfidenceLevelFromValue,
   type AttributeScoresData,
 } from "@/lib/attributeScores";
-import { computeRadarAttributes, type PlayerStatRow } from "@/lib/attributeRadar";
+import type { PlayerStatRow } from "@/lib/attributeRadar";
+import { calculateAttributeScoresFromPlayerStats } from "@/lib/calculateAttributeScores";
 import { fetchUnifiedCompetitions, type UnifiedCompetition } from "@/lib/unifiedCompetitions";
 
 // Scores data structure for comparison support
@@ -259,16 +260,17 @@ export function SofaScoreRadarCard({
       console.log("[RADAR] No stats match filter, checking raw stats fallback");
       // Try local calculation if we have raw stats
       if (rawStats.length > 0) {
-        const result = computeRadarAttributes(rawStats, playerPosition);
-        if (result.ata !== null) {
+        // mesmo motor das notas salvas (calculateAttributeScores)
+        const result = calculateAttributeScoresFromPlayerStats(rawStats);
+        if (result.minutes > 0) {
           return {
             ata: result.ata,
             tec: result.tec,
             def: result.def,
             tat: result.tat,
             cri: result.cri,
-            confidence: result.confidence === "high" ? 1 : result.confidence === "medium" ? 0.7 : 0.35,
-            totalMinutes: rawStats.reduce((sum, r) => sum + (r.minutes || 0), 0),
+            confidence: result.confidence,
+            totalMinutes: result.minutes,
           };
         }
       }
@@ -330,8 +332,9 @@ export function SofaScoreRadarCard({
 
     if (matchingRawStats.length === 0) return null;
 
-    const result = computeRadarAttributes(matchingRawStats, playerPosition);
-    const totalMinutes = matchingRawStats.reduce((sum, r) => sum + (r.minutes || 0), 0);
+    // mesmo motor das notas salvas (calculateAttributeScores)
+    const result = calculateAttributeScoresFromPlayerStats(matchingRawStats);
+    const totalMinutes = result.minutes;
 
     // Return calculated scores, preserving null for missing attributes
     return {

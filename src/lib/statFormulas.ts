@@ -246,3 +246,11 @@ export function fromLiveStatsRow(raw: Row, minutes: number): MatchDerivedStats {
     penalties_saved: 0,
   };
 }
+
+/** soma várias linhas já convertidas (todos os campos são contagens) */
+export function sumStats(list: MatchDerivedStats[]): MatchDerivedStats {
+  const out = fromPlayerStatsRow(null);
+  const keys = Object.keys(out) as (keyof MatchDerivedStats)[];
+  for (const s of list) for (const k of keys) out[k] += count(s?.[k]);
+  return out;
+}
