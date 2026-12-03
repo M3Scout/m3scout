@@ -26,6 +26,7 @@ export type Database = {
           tier_label: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_coefficient?: number
           created_at?: string
@@ -59,6 +60,7 @@ export type Database = {
           phase_order: number
           phase_weight: number
         }
+        ComputedFields: never
         Insert: {
           competition_id: string
           created_at?: string
@@ -107,6 +109,7 @@ export type Database = {
           updated_at: string
           visibility_score: number | null
         }
+        ComputedFields: never
         Insert: {
           base_coefficient?: number
           competition_code?: string | null
@@ -160,6 +163,7 @@ export type Database = {
           notification_id: string | null
           notified_at: string
         }
+        ComputedFields: never
         Insert: {
           contract_id: string
           created_at?: string
@@ -203,6 +207,7 @@ export type Database = {
           token_type: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           created_at?: string
@@ -238,6 +243,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -309,6 +315,7 @@ export type Database = {
           updated_at: string
           yellow_cards: number
         }
+        ComputedFields: never
         Insert: {
           aerial_duels_lost?: number
           aerial_duels_won?: number
@@ -425,6 +432,7 @@ export type Database = {
           previous_score_total: number | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -478,6 +486,7 @@ export type Database = {
           type: Database["public"]["Enums"]["market_score_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           athlete_id?: string | null
           calculated_from_range?: string | null
@@ -561,6 +570,7 @@ export type Database = {
           value: number
           void_reason: string | null
         }
+        ComputedFields: never
         Insert: {
           client_event_id?: string | null
           count_in_stats?: boolean
@@ -685,6 +695,7 @@ export type Database = {
           was_dribbled: number
           yellow_cards: number
         }
+        ComputedFields: never
         Insert: {
           aerial_duels_total?: number
           aerial_duels_won?: number
@@ -825,6 +836,7 @@ export type Database = {
           started: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entered_minute?: number | null
@@ -910,6 +922,7 @@ export type Database = {
           updated_at: string
           venue: string | null
         }
+        ComputedFields: never
         Insert: {
           added_time_first_half?: number | null
           added_time_second_half?: number | null
@@ -996,6 +1009,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           card_crop?: Json | null
           category: string
@@ -1041,6 +1055,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1073,6 +1088,7 @@ export type Database = {
           season_year: number
           unlocked_at: string
         }
+        ComputedFields: never
         Insert: {
           achievement_tier?: string
           achievement_type: string
@@ -1123,6 +1139,7 @@ export type Database = {
           tec_score_100: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           ata_score_100?: number | null
           attr_confidence?: number | null
@@ -1199,6 +1216,7 @@ export type Database = {
           transfer_fee: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           club_country?: string | null
@@ -1275,6 +1293,7 @@ export type Database = {
           role: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entered_at_seconds?: number
@@ -1342,6 +1361,7 @@ export type Database = {
           start_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1393,6 +1413,7 @@ export type Database = {
           source: string | null
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -1448,6 +1469,7 @@ export type Database = {
           vo2_max: number | null
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           body_fat_percentage?: number | null
           created_at?: string
@@ -1503,6 +1525,7 @@ export type Database = {
           rating: number
           recorded_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1545,6 +1568,7 @@ export type Database = {
           target_value: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1652,6 +1676,7 @@ export type Database = {
           updated_at: string
           yellow_cards: number
         }
+        ComputedFields: never
         Insert: {
           accurate_passes?: number
           aerial_duels_total?: number
@@ -1877,6 +1902,7 @@ export type Database = {
           weight: number | null
           wingspan: number | null
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           agent_contact?: string | null
@@ -2013,6 +2039,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -2066,6 +2093,7 @@ export type Database = {
           technical_score: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           adjusted_score: number
           base_score: number
@@ -2176,6 +2204,7 @@ export type Database = {
           updated_at: string
           yellow_cards: number | null
         }
+        ComputedFields: never
         Insert: {
           assists?: number | null
           competition_id: string
@@ -2236,6 +2265,7 @@ export type Database = {
           result: string | null
           target_id: string
         }
+        ComputedFields: never
         Insert: {
           competition?: string | null
           created_at?: string
@@ -2321,6 +2351,7 @@ export type Database = {
           updated_at: string
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           age_estimate?: number | null
           agency_situation?: string | null
@@ -2431,6 +2462,7 @@ export type Database = {
           team_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2459,6 +2491,7 @@ export type Database = {
           short_name: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2519,6 +2552,7 @@ export type Database = {
           user_id: string
           users_manage: boolean
         }
+        ComputedFields: never
         Insert: {
           app_view?: boolean
           compare_view?: boolean
@@ -2601,6 +2635,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2641,8 +2676,6 @@ export type Database = {
       public_players_safe: {
         Row: {
           age: number | null
-          areas_to_develop: string[] | null
-          auto_potential: number | null
           auto_rating: number | null
           bio_public: string | null
           birth_date: string | null
@@ -2651,36 +2684,29 @@ export type Database = {
           created_at: string | null
           current_club: string | null
           dominant_foot: string | null
-          estimated_level: string | null
           full_name: string | null
           height: number | null
           highlight_video_url: string | null
           id: string | null
           is_archived: boolean | null
           is_public: boolean | null
-          market_value: number | null
-          market_value_currency: string | null
-          market_value_trend: string | null
           max_speed: number | null
           muscle_mass: number | null
           nationality: string | null
           photo_url: string | null
-          physical_status: string | null
           play_style: string | null
-          playing_height_preference: string | null
           position: string | null
           primary_tactical_role: string | null
-          ready_to_compete: boolean | null
           secondary_positions: string[] | null
           secondary_tactical_role: string | null
           slug: string | null
           sprint_30m: number | null
-          strengths: string[] | null
           updated_at: string | null
           vo2_max: number | null
           weight: number | null
           wingspan: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       unified_player_season_stats: {
@@ -2728,6 +2754,7 @@ export type Database = {
           total_passes: number | null
           yellow_cards: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -2865,12 +2892,80 @@ export type Database = {
         Args: { p_match_id: string }
         Returns: number
       }
+      get_public_player_attribute_scores: {
+        Args: { p_player_id: string }
+        Returns: {
+          ata: number
+          cri: number
+          def: number
+          season_year: number
+          tat: number
+          tec: number
+        }[]
+      }
       get_public_player_minutes_ranking: {
         Args: { p_season_year: number }
         Returns: {
           player_id: string
           total_minutes: number
         }[]
+      }
+      get_public_player_season_stats: {
+        Args: { p_player_id: string }
+        Returns: {
+          accurate_passes: number | null
+          aerial_duels_total: number | null
+          aerial_duels_won: number | null
+          assists: number | null
+          chances_created: number | null
+          clean_sheets: number | null
+          competition_id: string | null
+          competition_name: string | null
+          data_source: string | null
+          dribbles_attempted: number | null
+          dribbles_completed: number | null
+          duels_won: number | null
+          errors_leading_to_goal: number | null
+          final_coefficient: number | null
+          fouls_committed: number | null
+          fouls_drawn: number | null
+          goals: number | null
+          goals_conceded: number | null
+          ground_duels_total: number | null
+          ground_duels_won: number | null
+          interceptions: number | null
+          key_passes: number | null
+          matches: number | null
+          minutes: number | null
+          passes_attempted: number | null
+          passes_completed: number | null
+          penalties_saved: number | null
+          penalties_won: number | null
+          player_id: string | null
+          recoveries: number | null
+          red_cards: number | null
+          saves: number | null
+          season_year: number | null
+          shots: number | null
+          shots_on_target: number | null
+          steals: number | null
+          successful_dribbles: number | null
+          tackles: number | null
+          total_dribbles: number | null
+          total_duels: number | null
+          total_passes: number | null
+          yellow_cards: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "unified_player_season_stats"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_public_player_stats_sources: {
+        Args: { p_player_id: string }
+        Returns: Json
       }
       get_season_player_aggregates: {
         Args: { p_season_year: number }
@@ -2948,7 +3043,7 @@ export type Database = {
         }[]
       }
       recalculate_all_attribute_scores: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           player_id: string
           player_name: string
@@ -2956,7 +3051,7 @@ export type Database = {
         }[]
       }
       recalculate_all_competition_coefficients: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           competition_id: string
           competition_name: string
@@ -2966,7 +3061,7 @@ export type Database = {
         }[]
       }
       recalculate_all_event_display_minutes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           event_id: string
           game_time_seconds: number
@@ -2976,7 +3071,7 @@ export type Database = {
         }[]
       }
       recalculate_all_player_ratings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           new_rating: number
           old_rating: number
@@ -3145,12 +3240,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3174,11 +3269,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3199,11 +3294,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3224,11 +3319,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3241,11 +3336,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
