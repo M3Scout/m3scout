@@ -100,18 +100,14 @@ interface HeatmapCardProps {
 }
 
 function HeatmapCard({ player, analysis, matchId, seasonYear }: HeatmapCardProps) {
-  if (!player.player) return null;
-
-  const positionColor = getPositionColor(player.player.position);
-  const shortPos = getShortPosition(player.player.position);
-
+  // Hooks sempre antes de qualquer return (regras dos hooks do React)
   // Fetch zone history for deviation calculation (read-only)
   const { data: previousGames = [] } = usePlayerZoneHistory({
     playerId: player.player_id,
     seasonYear,
     currentMatchId: matchId,
-    playerPosition: player.player.position,
-    enabled: true,
+    playerPosition: player.player?.position,
+    enabled: !!player.player,
   });
 
   // Calculate deviation (in-memory, no DB writes)
@@ -122,6 +118,11 @@ function HeatmapCard({ player, analysis, matchId, seasonYear }: HeatmapCardProps
       matchId
     );
   }, [analysis.zoneHeatmap.percentages, previousGames, matchId]);
+
+  if (!player.player) return null;
+
+  const positionColor = getPositionColor(player.player.position);
+  const shortPos = getShortPosition(player.player.position);
 
   return (
     <div className="p-3 rounded-lg bg-zinc-900/50 border border-zinc-800/40 flex flex-col items-center">
@@ -264,18 +265,14 @@ interface PlayerSummaryRowProps {
 }
 
 function PlayerSummaryRow({ player, analysis, matchId, seasonYear, playerEvents, playerStats }: PlayerSummaryRowProps) {
-  if (!player.player) return null;
-
-  const positionColor = getPositionColor(player.player.position);
-  const shortPos = getShortPosition(player.player.position);
-
+  // Hooks sempre antes de qualquer return (regras dos hooks do React)
   // Fetch zone history for deviation calculation (read-only)
   const { data: previousGames = [] } = usePlayerZoneHistory({
     playerId: player.player_id,
     seasonYear,
     currentMatchId: matchId,
-    playerPosition: player.player.position,
-    enabled: true,
+    playerPosition: player.player?.position,
+    enabled: !!player.player,
   });
 
   // Calculate deviation (in-memory, no DB writes)
@@ -286,6 +283,11 @@ function PlayerSummaryRow({ player, analysis, matchId, seasonYear, playerEvents,
       matchId
     );
   }, [analysis.zoneHeatmap.percentages, previousGames, matchId]);
+
+  if (!player.player) return null;
+
+  const positionColor = getPositionColor(player.player.position);
+  const shortPos = getShortPosition(player.player.position);
 
   return (
     <div className="p-3.5 rounded-xl space-y-3" style={{ background: "#0d0e0f", border: "1px solid rgba(39,39,42,0.40)" }}>

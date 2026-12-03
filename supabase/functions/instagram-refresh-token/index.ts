@@ -16,6 +16,22 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Acesso: cron externo com o header x-cron-secret igual ao segredo CRON_SECRET,
+    // ou um admin logado. Sem CRON_SECRET configurado, só admin consegue chamar.
+    const deny = (error: string, status: number) =>
+      new Response(JSON.stringify({ error }), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    const cronSecret = Deno.env.get('CRON_SECRET');
+    const sentSecret = req.headers.get('x-cron-secret');
+    const cronOk = !!cronSecret && !!sentSecret && sentSecret === cronSecret;
+    if (!cronOk) {
+      const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+      if (!token) return deny('Unauthorized', 401);
+      const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+      if (userError || !user) return deny('Invalid token', 401);
+      const { data: isAdmin } = await supabase.rpc('is_admin', { _user_id: user.id });
+      if (!isAdmin) return deny('Admin access required', 403);
+    }
+
     // Get current token from database
     const { data: tokenArr, error: tokenError } = await supabase
       .from('instagram_tokens')

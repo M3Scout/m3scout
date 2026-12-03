@@ -180,6 +180,11 @@ export default defineConfig(({ mode }) => ({
         // Function form allows pattern matching for packages like @radix-ui/* (54 pkgs)
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
+          // Utilitários de classe usados em todo o app — sem regra própria o Rollup
+          // os colocava dentro de vendor-recharts, forçando o pré-carregamento dos gráficos
+          if (/node_modules\/(clsx|tailwind-merge|class-variance-authority)\//.test(id)) {
+            return "vendor-ui-utils";
+          }
           // PDF generation — heavy libs only needed for report exports
           if (id.includes("@react-pdf/") || id.includes("html2canvas")) {
             return "vendor-pdf";

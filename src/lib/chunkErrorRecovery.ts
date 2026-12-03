@@ -151,6 +151,15 @@ export function initChunkErrorRecovery(): void {
     }
   }, true); // Capture phase to catch before other handlers
 
+  // Vite dispara este evento quando o preload de um chunk lazy falha
+  // (ex.: arquivo antigo removido após um deploy). Recarrega com a versão nova.
+  window.addEventListener("vite:preloadError", (event) => {
+    const message = (event as Event & { payload?: Error }).payload?.message || "preload error";
+    console.error("[ChunkRecovery] Vite preload error:", message);
+    event.preventDefault();
+    performChunkRecovery(`vite:preloadError: ${message}`);
+  });
+
   // Handle promise rejections (dynamic imports)
   window.addEventListener("unhandledrejection", (event) => {
     const message = event.reason?.message || String(event.reason) || "";

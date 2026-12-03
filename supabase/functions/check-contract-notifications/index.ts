@@ -30,6 +30,17 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Somente usuários internos logados (o app chama esta função para admin/scout;
+    // verify_jwt = false no config.toml, então a verificação é feita aqui)
+    const deny = (error: string, status: number) =>
+      new Response(JSON.stringify({ error }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    if (!token) return deny("Unauthorized", 401);
+    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+    if (userError || !user) return deny("Invalid token", 401);
+    const { data: isInternal } = await supabase.rpc("is_internal_user", { _user_id: user.id });
+    if (!isInternal) return deny("Internal access required", 403);
+
     // Get mode from query params (dry-run or apply)
     const url = new URL(req.url);
     const mode = url.searchParams.get("mode") || "dry-run";

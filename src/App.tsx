@@ -50,13 +50,13 @@ const Settings = lazy(() => import("./pages/app/Settings"));
 const AppPlayers = lazy(() => import("./pages/app/AppPlayers"));
 const NewPlayer = lazy(() => import("./pages/app/NewPlayer"));
 const EditPlayer = lazy(() => import("./pages/app/EditPlayer"));
-import PlayerDetail from "./pages/app/PlayerDetail";
+const PlayerDetail = lazy(() => import("./pages/app/PlayerDetail"));
 
-// Compare - static to avoid chunk-load failures after deploys
-import ComparePlayers from "./pages/app/ComparePlayers";
+// Compare / Reports — lazy para não carregar PDF e gráficos no site público.
+// Falha de chunk após deploy é tratada por chunkErrorRecovery (vite:preloadError).
+const ComparePlayers = lazy(() => import("./pages/app/ComparePlayers"));
 
-// Reports Module - static to avoid chunk-load failures after deploys
-import ScoutingReports from "./pages/app/ScoutingReports";
+const ScoutingReports = lazy(() => import("./pages/app/ScoutingReports"));
 
 function LegacyPlayerRedirect() {
   const { slug } = useParams();
@@ -205,10 +205,10 @@ function AppRoutes() {
                 <Route path="prancheta" element={<RequirePermission module="players"><Suspense fallback={<RouteSuspense />}><Prancheta /></Suspense></RequirePermission>} />
 
                 {/* Compare → comparar */}
-                <Route path="comparar" element={<RequirePermission module="compare"><ComparePlayers /></RequirePermission>} />
+                <Route path="comparar" element={<RequirePermission module="compare"><Suspense fallback={<RouteSuspense />}><ComparePlayers /></Suspense></RequirePermission>} />
 
                 {/* Reports → relatorios */}
-                <Route path="relatorios" element={<RequirePermission module="reports"><ScoutingReports /></RequirePermission>} />
+                <Route path="relatorios" element={<RequirePermission module="reports"><Suspense fallback={<RouteSuspense />}><ScoutingReports /></Suspense></RequirePermission>} />
                 <Route path="relatorios/novo" element={<RequirePermission module="reports" action="create"><Suspense fallback={<RouteSuspense />}><NewScoutingReport /></Suspense></RequirePermission>} />
                 <Route path="relatorios/:id" element={<RequirePermission module="reports"><Suspense fallback={<RouteSuspense />}><ReportDetail /></Suspense></RequirePermission>} />
                 <Route path="relatorios/:id/editar" element={<RequirePermission module="reports" action="edit"><Suspense fallback={<RouteSuspense />}><EditScoutingReport /></Suspense></RequirePermission>} />
