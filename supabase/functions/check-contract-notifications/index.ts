@@ -6,8 +6,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Milestone days to notify (descending to process most urgent first)
-const MILESTONE_DAYS = [30, 15, 7, 3, 1, 0];
+// Marcos de aviso, do mais próximo ao mais distante
+const MILESTONE_DAYS = [0, 1, 3, 7, 15, 30];
 
 interface ContractToNotify {
   contract_id: string;
@@ -42,8 +42,13 @@ serve(async (req) => {
     if (!isInternal) return deny("Internal access required", 403);
 
     // Get mode from query params (dry-run or apply)
+    // modo: ?mode=apply ou corpo {"mode":"apply"}; padrão = dry-run (só relatório)
     const url = new URL(req.url);
-    const mode = url.searchParams.get("mode") || "dry-run";
+    let bodyMode: string | null = null;
+    if (req.method === "POST") {
+      try { bodyMode = (await req.json())?.mode ?? null; } catch { /* corpo vazio */ }
+    }
+    const mode = url.searchParams.get("mode") || bodyMode || "dry-run";
     const isDryRun = mode === "dry-run";
 
     console.log(`[contract-notifications] Running in ${mode} mode`);
@@ -61,6 +66,7 @@ serve(async (req) => {
           is_archived
         )
       `)
+      .or("is_archived.is.null,is_archived.eq.false")
       .not("end_date", "is", null)
       .order("end_date", { ascending: true });
 
@@ -128,14 +134,17 @@ serve(async (req) => {
         (endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
       );
 
-      // Find the appropriate milestone
+      // Contrato já vencido: não avisa ("expira em -N dias")
+      if (daysToExpire < 0) continue;
+
+      // Marco atual = o menor marco que ainda cobre os dias restantes
+      // (ex.: faltam 5 dias → marco de 7; não manda antes os de 30 e 15)
       for (const milestone of MILESTONE_DAYS) {
-        // Check if this milestone applies (days_to_expire <= milestone)
         if (daysToExpire <= milestone) {
           const key = `${contract.id}:${milestone}`;
-          
-          // Skip if already notified
-          if (notifiedSet.has(key)) continue;
+
+          // Já avisado neste marco
+          if (notifiedSet.has(key)) break;
 
           contractsToNotify.push({
             contract_id: contract.id,

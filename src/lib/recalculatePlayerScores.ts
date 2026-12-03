@@ -230,39 +230,59 @@ export async function recalculatePlayerScores(
                matches: 0, minutes: 0, error: "No minutes played" };
     }
 
-    const { error: upsertErr } = await supabase
+    const row = {
+      ata_score_100:  output.ata,
+      tec_score_100:  output.tec,
+      def_score_100:  output.def,
+      tat_score_100:  output.tat,
+      cri_score_100:  output.cri,
+      attr_confidence: output.confidence,
+      details: ({
+        minutes:        output.minutes,
+        matches:        output.matches,
+        per90:          output.per90,
+        final_scores:   { ata: output.ata, cri: output.cri, tec: output.tec, def: output.def, tat: output.tat },
+        raw_stats:      totalStats,
+        engine_version: "v25-ts",
+        data_source:    "mergeSeasonRows(live + player_stats)",
+      } as any),
+      updated_at: new Date().toISOString(),
+    };
+
+    // Atualiza a linha agregada (competition_id NULL) ou cria se não existir.
+    // Antes era "apagar + inserir": pelo RLS só admin pode apagar, então para
+    // scouts o apagar era ignorado e o inserir batia no índice único
+    // uq_pas_aggregate — a nota nunca era atualizada.
+    const { data: existing, error: findErr } = await supabase
+      .from("player_attribute_scores")
+      .select("id")
+      .eq("player_id", playerId)
+      .eq("season_year", seasonYear)
+      .is("competition_id", null)
+      .limit(1);
+    if (findErr) throw findErr;
+
+    if (existing && existing.length > 0) {
+      const { error: updateErr } = await supabase
+        .from("player_attribute_scores")
+        .update(row)
+        .eq("id", existing[0].id);
+      if (updateErr) throw updateErr;
+    } else {
+      const { error: insertErr } = await supabase
+        .from("player_attribute_scores")
+        .insert([{ player_id: playerId, competition_id: null as any, season_year: seasonYear, ...row }]);
+      if (insertErr) throw insertErr;
+    }
+
+    // Linhas antigas por competição (motor SQL) ficam obsoletas; só admin pode
+    // apagar pelo RLS — para os demais isto não faz nada.
+    await supabase
       .from("player_attribute_scores")
       .delete()
       .eq("player_id", playerId)
-      .eq("season_year", seasonYear);
-
-    if (upsertErr) throw upsertErr;
-
-    const { error: insertErr } = await supabase
-      .from("player_attribute_scores")
-      .insert([{
-        player_id:      playerId,
-        competition_id: null as any,
-        season_year:    seasonYear,
-        ata_score_100:  output.ata,
-        tec_score_100:  output.tec,
-        def_score_100:  output.def,
-        tat_score_100:  output.tat,
-        cri_score_100:  output.cri,
-        attr_confidence: output.confidence,
-        details: ({
-          minutes:        output.minutes,
-          matches:        output.matches,
-          per90:          output.per90,
-          final_scores:   { ata: output.ata, cri: output.cri, tec: output.tec, def: output.def, tat: output.tat },
-          raw_stats:      totalStats,
-          engine_version: "v25-ts",
-          data_source:    "mergeSeasonRows(live + player_stats)",
-        } as any),
-        updated_at: new Date().toISOString(),
-      }]);
-
-    if (insertErr) throw insertErr;
+      .eq("season_year", seasonYear)
+      .not("competition_id", "is", null);
 
     return {
       success: true, playerId, seasonYear,

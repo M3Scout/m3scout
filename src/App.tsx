@@ -234,7 +234,7 @@ function AppRoutes() {
                 </Route>
                 
                 {/* Teams */}
-                <Route path="teams" element={<Suspense fallback={<RouteSuspense />}><Teams /></Suspense>} />
+                <Route path="teams" element={<RequirePermission module="live_match"><Suspense fallback={<RouteSuspense />}><Teams /></Suspense></RequirePermission>} />
                 
                 {/* Market */}
                 <Route path="ativos" element={<RequirePermission module="players"><Suspense fallback={<RouteSuspense />}><MarketAtivos /></Suspense></RequirePermission>} />
@@ -254,9 +254,9 @@ function AppRoutes() {
                 <Route path="usuarios" element={<RequirePermission module="users" action="manage"><Suspense fallback={<RouteSuspense />}><UserManagement /></Suspense></RequirePermission>} />
                 
                 {/* Debug routes - admin only */}
-                <Route path="debug/auth" element={<Suspense fallback={<RouteSuspense />}><DebugAuth /></Suspense>} />
-                <Route path="debug/live-match" element={<Suspense fallback={<RouteSuspense />}><DebugLiveMatch /></Suspense>} />
-                <Route path="debug/performance" element={<Suspense fallback={<RouteSuspense />}><DebugPerformance /></Suspense>} />
+                <Route path="debug/auth" element={<RequirePermission module="users" action="manage"><Suspense fallback={<RouteSuspense />}><DebugAuth /></Suspense></RequirePermission>} />
+                <Route path="debug/live-match" element={<RequirePermission module="users" action="manage"><Suspense fallback={<RouteSuspense />}><DebugLiveMatch /></Suspense></RequirePermission>} />
+                <Route path="debug/performance" element={<RequirePermission module="users" action="manage"><Suspense fallback={<RouteSuspense />}><DebugPerformance /></Suspense></RequirePermission>} />
               </Route>
 
               {/* Catch-all */}

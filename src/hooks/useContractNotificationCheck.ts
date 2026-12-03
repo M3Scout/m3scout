@@ -40,7 +40,8 @@ export function useContractNotificationCheck() {
       const { data, error } = await supabase.functions.invoke(
         "check-contract-notifications",
         {
-          body: {},
+          // apply = cria os avisos (a função evita repetir o mesmo marco)
+          body: { mode: "apply" },
           method: "POST",
         }
       );

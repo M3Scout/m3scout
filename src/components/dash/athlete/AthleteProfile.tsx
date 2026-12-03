@@ -28,6 +28,7 @@ import { TechnicalTab } from "./tabs/TechnicalTab";
 import { MedicalTab } from "./tabs/MedicalTab";
 import { ContractTab } from "./tabs/ContractTab";
 import type { Athlete } from "./types";
+import { useAutoRecalcScores } from "@/hooks/useAutoRecalcScores";
 
 /* =====================================================================
    Perfil completo do atleta (7 abas) — design "visualizar jogador"
@@ -94,6 +95,8 @@ export function AthleteProfile() {
 
   const [delOpen, setDelOpen] = useState(false);
   const { data, isLoading } = useAthlete(id);
+  // recalcula notas desatualizadas (estatísticas lançadas por SQL, importação etc.)
+  useAutoRecalcScores(canAccess ? id : null);
   const p = data?.player;
   const refetch = () => {
     qc.invalidateQueries({ queryKey: ["athlete-profile", id] });
