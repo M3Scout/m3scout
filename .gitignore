@@ -26,3 +26,4 @@ dist-ssr
 # Local tool caches
 supabase/.temp/
 vite.config.ts.timestamp-*
+.claude/worktrees/
