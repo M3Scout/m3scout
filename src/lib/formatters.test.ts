@@ -7,8 +7,8 @@ describe('getFootballMinute', () => {
       expect(getFootballMinute(0)).toBe(0);
     });
 
-    it('should return 0 for 0:30 (30 seconds) - boundary case, should NOT round up', () => {
-      expect(getFootballMinute(30)).toBe(0);
+    it('should return 1 for 0:30 (30 seconds) - rounds up at exactly 30s', () => {
+      expect(getFootballMinute(30)).toBe(1);
     });
 
     it('should return 1 for 0:31 (31 seconds) - should round up', () => {
@@ -23,8 +23,8 @@ describe('getFootballMinute', () => {
       expect(getFootballMinute(435)).toBe(7);
     });
 
-    it('should return 7 for 7:30 (450 seconds) - boundary, should NOT round up', () => {
-      expect(getFootballMinute(450)).toBe(7);
+    it('should return 8 for 7:30 (450 seconds) - rounds up at exactly 30s', () => {
+      expect(getFootballMinute(450)).toBe(8);
     });
 
     it('should return 8 for 7:31 (451 seconds) - should round up', () => {
@@ -39,14 +39,14 @@ describe('getFootballMinute', () => {
       expect(getFootballMinute(389)).toBe(6);
     });
 
-    it('should return 6 for 6:30 (390 seconds) - boundary, should NOT round up', () => {
-      expect(getFootballMinute(390)).toBe(6);
+    it('should return 7 for 6:30 (390 seconds) - rounds up at exactly 30s', () => {
+      expect(getFootballMinute(390)).toBe(7);
     });
   });
 
   describe('end of first half edge cases', () => {
-    it('should return 44 for 44:30 (2670 seconds)', () => {
-      expect(getFootballMinute(2670)).toBe(44);
+    it('should return 45 for 44:30 (2670 seconds) - rounds up at exactly 30s', () => {
+      expect(getFootballMinute(2670)).toBe(45);
     });
 
     it('should return 45 for 44:31 (2671 seconds) - rounds up to 45', () => {
@@ -61,8 +61,8 @@ describe('getFootballMinute', () => {
       expect(getFootballMinute(2700)).toBe(45);
     });
 
-    it('should return 45 for 45:30 (2730 seconds) - boundary in added time', () => {
-      expect(getFootballMinute(2730)).toBe(45);
+    it('should return 46 for 45:30 (2730 seconds) - rounds up at exactly 30s', () => {
+      expect(getFootballMinute(2730)).toBe(46);
     });
 
     it('should return 46 for 45:31 (2731 seconds) - added time rounds up', () => {

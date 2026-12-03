@@ -79,7 +79,7 @@ const h = vi.hoisted(() => {
 });
 
 vi.mock("@/integrations/supabase/client", () => ({ supabase: h.supabase }));
-vi.mock("./useAuth", () => ({
+vi.mock("./authContext", () => ({
   useAuth: () => ({ user: h.state.user, loading: false }),
 }));
 

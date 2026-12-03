@@ -73,12 +73,23 @@ describe("statLimits", () => {
       expect(issues[0].message).toMatch(/negativo/i);
     });
 
-    it("detecta sucesso > total em pares", () => {
+    it("detecta sucesso > total em pares com total real", () => {
+      const issues = validateSeasonStats({
+        shots_on_target: 10,
+        shots: 5,
+      });
+      expect(issues.some((i) => i.key === "shots_on_target")).toBe(true);
+    });
+
+    it("não acusa par quando a coluna *_total guarda os erros/perdidos", () => {
+      // 200 certos e 100 errados; 5 duelos ganhos e 1 perdido — ambos válidos
       const issues = validateSeasonStats({
         accurate_passes: 200,
         total_passes: 100,
+        duels_won: 5,
+        total_duels: 1,
       });
-      expect(issues.some((i) => i.key === "accurate_passes")).toBe(true);
+      expect(issues.some((i) => i.key === "accurate_passes" || i.key === "duels_won")).toBe(false);
     });
 
     it("não dispara erro de par quando total = 0", () => {

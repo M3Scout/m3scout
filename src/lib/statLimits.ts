@@ -151,12 +151,12 @@ export function validateSeasonStats(
   return issues;
 }
 
-// NOTE: total_passes, total_dribbles, aerial_duels_total, ground_duels_total
-// and long_passes_total store FAILED/LOST counts in the DB (not real totals).
-// Checking success <= that column would always fire incorrectly — those pairs
-// are intentionally absent. Only columns that truly store a real total remain.
+// NOTE: total_passes, total_dribbles, total_duels, aerial_duels_total,
+// ground_duels_total and long_passes_total store FAILED/LOST counts in the DB
+// (not real totals — see src/lib/statFormulas.ts). Checking success <= that
+// column would fire incorrectly (e.g. 5 duels won, 1 lost), so those pairs are
+// intentionally absent. Only columns that truly store a real total remain.
 export const DEFAULT_SUCCESS_PAIRS: Array<[string, string]> = [
-  ["duels_won", "total_duels"],
   ["successful_runs_out", "total_runs_out"],
   ["shots_on_target", "shots"],
 ];

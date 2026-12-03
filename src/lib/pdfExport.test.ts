@@ -11,12 +11,8 @@ vi.mock("html2canvas", () => ({
     canvas.width = (options?.width ?? 794) * scale;
     canvas.height = (options?.height ?? 1123) * scale;
     
-    // Draw something so toDataURL works
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
+    // jsdom não implementa canvas: simula a saída em PNG
+    canvas.toDataURL = () => "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=";
     
     return Promise.resolve(canvas);
   }),
@@ -71,6 +67,25 @@ describe("pdfExport", () => {
       toJSON: () => ({}),
     });
 
+    // jsdom não faz layout nem carrega imagens. O export mede o CLONE do
+    // template (não o elemento original) e espera as imagens decodificarem,
+    // então simulamos isso para todos os elementos:
+    //  - tamanho A4 para elementos comuns e 80x48 para imagens
+    //  - decode() resolve na hora; new Image() dispara onerror (mantém o src)
+    const rect = (w: number, h: number) => ({ width: w, height: h, top: 0, left: 0, right: w, bottom: h, x: 0, y: 0, toJSON: () => ({}) });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return (this.tagName === "IMG" ? rect(80, 48) : rect(794, 1123)) as DOMRect;
+    });
+    Object.defineProperty(HTMLImageElement.prototype, "decode", {
+      value: () => Promise.resolve(), configurable: true, writable: true,
+    });
+    vi.stubGlobal("Image", class {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      crossOrigin = "";
+      set src(_v: string) { setTimeout(() => this.onerror?.(), 0); }
+    });
+
     // Mock document.fonts
     Object.defineProperty(document, "fonts", {
       value: {
@@ -83,6 +98,7 @@ describe("pdfExport", () => {
   afterEach(() => {
     document.body.innerHTML = "";
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   describe("buildExportCanvas", () => {
