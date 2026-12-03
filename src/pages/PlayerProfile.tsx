@@ -283,9 +283,10 @@ const PlayerProfile = () => {
           });
         }
 
-        // números públicos por temporada/competição (view liberada para visitantes)
-        const { data: pub } = await supabase.from("unified_player_season_stats").select("*").eq("player_id", row.id);
-        if (!cancelled && pub) setPublicRows(pub);
+        // números públicos por temporada/competição (função pública: só atletas publicados)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data: pub } = await (supabase as any).rpc("get_public_player_season_stats", { p_player_id: row.id });
+        if (!cancelled && Array.isArray(pub)) setPublicRows(pub);
 
         // notas de atributos por temporada (função pública; se não existir ainda, a seção fica vazia)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

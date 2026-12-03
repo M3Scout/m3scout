@@ -55,6 +55,21 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Somente administradores logados (a função usa a service role e altera player_stats;
+    // verify_jwt = false no config.toml, então a verificação é feita aqui)
+    const json = (body: unknown, status: number) =>
+      new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    if (!token) return json({ error: "Unauthorized" }, 401);
+    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+    if (userError || !user) return json({ error: "Invalid token" }, 401);
+    const { data: isAdmin } = await supabase.rpc("is_admin", { _user_id: user.id });
+    if (!isAdmin) return json({ error: "Admin access required" }, 403);
+
     const url = new URL(req.url);
     const mode = url.searchParams.get("mode") || "dry-run";
     const filterPlayerId = url.searchParams.get("player_id");
@@ -74,10 +89,6 @@ Deno.serve(async (req) => {
         { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     console.log(`[CLEANUP] Starting ghost stats cleanup in ${mode} mode`);
 
