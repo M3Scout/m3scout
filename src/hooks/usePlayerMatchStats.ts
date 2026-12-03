@@ -15,6 +15,7 @@ import { calculateMinutesPlayed, STANDARD_MATCH_DURATION } from "@/lib/minutesPl
 import { calculateDerivedBallActions } from "@/lib/derivedBallActions";
 import { fetchPlayerMatchStatsRaw } from "@/lib/playerMatchStatsProvider";
 import { getRegulationGameMinute } from "@/lib/formatters";
+import { fromLiveStatsRow } from "@/lib/statFormulas";
 
 interface PresenceRow {
   match_id: string;
@@ -360,94 +361,32 @@ export function usePlayerMatchStats({
       // A 0-minute entry means the athlete was related but did not take the field.
       if (minutesPlayed <= 0) continue;
 
-      // CRITICAL: In our DB schema, `shots` field stores shots OFF TARGET (not total)
-      // shots_total = shots (off target) + shots_on_target + shots_blocked + shots_on_post
-      const shotsOffTarget = stats?.shots ?? 0;
-      const shotsOnTarget = stats?.shots_on_target ?? 0;
-      const shotsBlocked = stats?.shots_blocked ?? 0;
-      const shotsOnPost = (stats as any)?.shots_on_post ?? 0;
-      const shotsTotal = shotsOffTarget + shotsOnTarget + shotsBlocked + shotsOnPost;
-
+      // Contas derivadas centralizadas (convenções das colunas em src/lib/statFormulas.ts)
+      const base = fromLiveStatsRow(stats, minutesPlayed);
       const derivedStats: MatchDerivedStats = {
-        matches: 1,
-        minutes: minutesPlayed,
-        goals: stats?.goals ?? 0,
-        assists: stats?.assists ?? 0,
-        // shots = TOTAL finalizações (off + on_target + blocked)
-        shots: shotsTotal,
-        shots_on_target: shotsOnTarget,
-        shots_off_target: shotsOffTarget,
-        shots_blocked: shotsBlocked,
-        shots_on_post: shotsOnPost,
-        offsides: stats?.offsides ?? 0,
-        passes_completed: stats?.passes_completed ?? 0,
-        passes_failed: stats?.passes_total ?? 0,
-        progressive_passes: (stats as any)?.progressive_passes ?? 0,
-        passes_total: (stats?.passes_completed ?? 0) + (stats?.passes_total ?? 0), // progressivos já estão nos certos
-        key_passes: stats?.key_passes ?? 0,
-        chances_created: stats?.chances_created ?? 0,
-        crosses_success: stats?.crosses_success ?? 0,
-        crosses_failed: stats?.crosses_failed ?? 0,
-        // ball_actions is a DERIVED statistic - calculated from sum of eligible events
-        // See src/lib/derivedBallActions.ts for the list of events that count
-        // NOTE: We pass shotsTotal (the true total) so that calculateDerivedBallActions
-        // can correctly compute shots_off_target = shotsTotal - shots_on_target
+        ...base,
+        // ball_actions é derivado da soma de eventos elegíveis (ver derivedBallActions.ts);
+        // recebe o TOTAL de finalizações e os campos brutos do banco
         ball_actions: calculateDerivedBallActions(
           {
-            goals: stats?.goals ?? 0,
-            shots_on_target: shotsOnTarget,
-            shots: shotsTotal, // Pass the TOTAL, not just off-target
-            shots_blocked: shotsBlocked,
-            assists: stats?.assists ?? 0,
-            key_passes: stats?.key_passes ?? 0,
-            chances_created: stats?.chances_created ?? 0,
-            passes_completed: stats?.passes_completed ?? 0,
-            passes_total: stats?.passes_total ?? 0,
-            crosses_success: stats?.crosses_success ?? 0,
-            crosses_failed: stats?.crosses_failed ?? 0,
-            dribbles_success: stats?.dribbles_success ?? 0,
-            dribbles_total: stats?.dribbles_total ?? 0,
-            possession_lost: stats?.possession_lost ?? 0,
-            recoveries: stats?.recoveries ?? 0,
+            goals: base.goals,
+            shots_on_target: base.shots_on_target,
+            shots: base.shots,
+            shots_blocked: base.shots_blocked,
+            assists: base.assists,
+            key_passes: base.key_passes,
+            chances_created: base.chances_created,
+            passes_completed: base.passes_completed,
+            passes_total: base.passes_failed,
+            crosses_success: base.crosses_success,
+            crosses_failed: base.crosses_failed,
+            dribbles_success: base.dribbles_success,
+            dribbles_total: base.dribbles_failed,
+            possession_lost: base.possession_lost,
+            recoveries: base.recoveries,
           },
           stats?.ball_actions ?? 0
         ), // Pass manual value for backwards compat
-        dribbles_success: stats?.dribbles_success ?? 0,
-        // CRITICAL: In our DB schema, dribbles_total stores FAILED dribbles count, NOT actual total
-        // dribbles_failed = dribbles_total (the stored "total" IS the failed count)
-        // Actual total = dribbles_success + dribbles_total (success + failed)
-        dribbles_failed: stats?.dribbles_total ?? 0,
-        dribbles_total: (stats?.dribbles_success ?? 0) + (stats?.dribbles_total ?? 0),
-        tackles: stats?.tackles ?? 0,
-        interceptions: stats?.interceptions ?? 0,
-        recoveries: stats?.recoveries ?? 0,
-        clearances: stats?.clearances ?? 0,
-        blocked_shots: stats?.blocked_shots ?? 0,
-        was_dribbled: stats?.was_dribbled ?? 0,
-        // CRITICAL: In DB schema, duels_total stores LOST duels count, NOT actual total
-        // Same pattern as passes_total and dribbles_total
-        // duels_lost = duels_total (the stored "total" IS the lost count)
-        // Actual total = duels_won + duels_total (won + lost)
-        duels_won: stats?.duels_won ?? 0,
-        duels_total: (stats?.duels_won ?? 0) + (stats?.duels_total ?? 0),
-        aerial_duels_won: stats?.aerial_duels_won ?? 0,
-        aerial_duels_total: (stats?.aerial_duels_won ?? 0) + (stats?.aerial_duels_total ?? 0),
-        ground_duels_won: (stats?.duels_won ?? 0) - (stats?.aerial_duels_won ?? 0),
-        ground_duels_total: ((stats?.duels_won ?? 0) + (stats?.duels_total ?? 0)) - ((stats?.aerial_duels_won ?? 0) + (stats?.aerial_duels_total ?? 0)),
-        yellow_cards: stats?.yellow_cards ?? 0,
-        red_cards: stats?.red_cards ?? 0,
-        fouls_committed: stats?.fouls_committed ?? 0,
-        fouls_suffered: stats?.fouls_suffered ?? 0,
-        possession_lost: stats?.possession_lost ?? 0,
-        saves: stats?.saves ?? 0,
-        goals_conceded: stats?.goals_conceded ?? 0,
-        clean_sheets: 0,
-        penalties_saved: 0,
-        penalties_won: stats?.penalties_won ?? 0,
-        steals: stats?.steals ?? 0,
-        long_passes_accurate: 0,
-        long_passes_failed: 0,
-        long_passes_total: 0,
       };
 
       uniqueMatches.push({

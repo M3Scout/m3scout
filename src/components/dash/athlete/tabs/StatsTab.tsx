@@ -8,6 +8,7 @@ import { Od, Seg, fmt } from "../../ui";
 import { NoData, Sh, isGoalkeeper, noteC } from "../shared";
 import { useAthleteStats, type SeasonRowData } from "../useAthleteStats";
 import type { Athlete } from "../types";
+import { pairTotal, percentOf } from "@/lib/statFormulas";
 
 /* ---------- Estatísticas ---------- */
 const NOTE_LEG: [string, string][] = [["< 6", "#FF3B30"], ["6–6,4", "#FF9F0A"], ["6,5–6,9", "#FFD60A"], ["7–7,9", "#30D158"], ["8–8,9", "#64D2FF"], ["9+", "#5E5CE6"]];
@@ -21,7 +22,7 @@ const GCOL: Record<string, string> = { Ataque: "#FF453A", Passes: "#FF9F0A", "Dr
 const SRC: Record<string, [string, string]> = {
   live: ["LIVE", "lv"], manual: ["MANUAL", "mn"], player_stats: ["MANUAL", "mn"], live_correction: ["LIVE corrigido", "mx"], mixed: ["LIVE + MANUAL", "mx"],
 };
-const pct = (a: number, t: number) => (t > 0 ? `${Math.round((a / t) * 100)}%` : undefined);
+const pct = (a: number, t: number) => (t > 0 ? `${percentOf(a, t)}%` : undefined);
 
 export function StatsTab({ p }: { p: Athlete }) {
   const st = useAthleteStats(p.id, p.position ?? undefined);
@@ -157,7 +158,7 @@ function detailFor(s: MatchDerivedStats, gk: boolean): Record<string, [string, n
       ["Na trave", s.shots_on_post ?? 0], ["Final. total", s.shots], ["Impedim.", s.offsides ?? 0], ["Pên. sofrido", s.penalties_won ?? 0]],
     Passes: [["Assist.", s.assists], ["Passes dec.", s.key_passes], ["Chances", s.chances_created], ["Passes ✓", s.passes_completed, pct(s.passes_completed, s.passes_total)],
       ["Passes ✗", s.passes_failed], ["Pass. prog.", s.progressive_passes ?? 0], ["Passes tot.", s.passes_total],
-      ["Cruzam. ✓", s.crosses_success, pct(s.crosses_success, s.crosses_success + s.crosses_failed)], ["Cruzam. ✗", s.crosses_failed],
+      ["Cruzam. ✓", s.crosses_success, pct(s.crosses_success, pairTotal(s.crosses_success, s.crosses_failed))], ["Cruzam. ✗", s.crosses_failed],
       ["Passe longo ✓", s.long_passes_accurate, pct(s.long_passes_accurate, s.long_passes_total)], ["Passe longo ✗", s.long_passes_failed], ["Passe longo tot.", s.long_passes_total]],
     "Dribles e posse": [["Dribles ✓", s.dribbles_success, pct(s.dribbles_success, s.dribbles_total)], ["Dribles ✗", s.dribbles_failed], ["Dribles tot.", s.dribbles_total],
       ["Faltas sof.", s.fouls_suffered], ["Bolas perd.", s.possession_lost]],

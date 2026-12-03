@@ -19,6 +19,7 @@ import type { MatchDerivedStats, SeasonCompetitionStats } from "@/hooks/usePlaye
 import { mergeSeasonRows, type PublicSeasonRow } from "@/lib/mergeSeasonStats";
 import { calculateAttributeScores } from "@/lib/calculateAttributeScores";
 import { getRegulationGameMinute } from "@/lib/formatters";
+import { fromLiveStatsRow, fromPlayerStatsRow } from "@/lib/statFormulas";
 
 const STANDARD_MATCH_DURATION = 90;
 const END_OF_HALF_SECONDS = 45 * 60;
@@ -43,150 +44,18 @@ function computePresenceMinutes(
 }
 
 // ─── Normalize match_player_stats raw row → MatchDerivedStats ─────────────────
-// IMPORTANT: semantic inversions in the DB schema:
-//   passes_total    = FAILED (not actual total)
-//   dribbles_total  = FAILED (not actual total)
-//   duels_total     = LOST   (not actual total)
-//   aerial_duels_total = LOST
+// Convenções das colunas documentadas em src/lib/statFormulas.ts
 
 function normalizeLiveStat(raw: Record<string, any>, minutes: number): MatchDerivedStats {
-  const shotsOff = raw.shots ?? 0;
-  const shotsOn  = raw.shots_on_target ?? 0;
-  const shotsBlk = raw.shots_blocked ?? 0;
-  const shotsPost = raw.shots_on_post ?? 0;
-
-  const passFailed = raw.passes_total ?? 0;
-  const passComp   = raw.passes_completed ?? 0;
-  const progPass   = raw.progressive_passes ?? 0;
-
-  const dribFailed = raw.dribbles_total ?? 0;
-  const dribSucc   = raw.dribbles_success ?? 0;
-
-  const duelsLost = raw.duels_total ?? 0;
-  const duelsWon  = raw.duels_won ?? 0;
-
-  const aerLost = raw.aerial_duels_total ?? 0;
-  const aerWon  = raw.aerial_duels_won ?? 0;
-
-  return {
-    matches: 1,
-    minutes,
-    goals:              raw.goals ?? 0,
-    assists:            raw.assists ?? 0,
-    shots:              shotsOff + shotsOn + shotsBlk + shotsPost,
-    shots_on_target:    shotsOn,
-    shots_off_target:   shotsOff,
-    shots_blocked:      shotsBlk,
-    shots_on_post:      shotsPost,
-    offsides:           raw.offsides ?? 0,
-    passes_completed:   passComp,
-    passes_failed:      passFailed,
-    progressive_passes: progPass,
-    passes_total:       passComp + passFailed, // progressivos já estão nos certos
-    key_passes:         raw.key_passes ?? 0,
-    chances_created:    raw.chances_created ?? 0,
-    crosses_success:    raw.crosses_success ?? 0,
-    crosses_failed:     raw.crosses_failed ?? 0,
-    ball_actions:       0,
-    dribbles_success:   dribSucc,
-    dribbles_failed:    dribFailed,
-    dribbles_total:     dribSucc + dribFailed,
-    penalties_won:      raw.penalties_won ?? 0,
-    steals:             raw.steals ?? 0,
-    tackles:            raw.tackles ?? 0,
-    interceptions:      raw.interceptions ?? 0,
-    recoveries:         raw.recoveries ?? 0,
-    clearances:         raw.clearances ?? 0,
-    blocked_shots:      raw.blocked_shots ?? 0,
-    was_dribbled:       raw.was_dribbled ?? 0,
-    duels_won:          duelsWon,
-    duels_total:        duelsWon + duelsLost,
-    aerial_duels_won:   aerWon,
-    aerial_duels_total: aerWon + aerLost,
-    ground_duels_won:   duelsWon - aerWon,
-    ground_duels_total: (duelsWon + duelsLost) - (aerWon + aerLost),
-    yellow_cards:       raw.yellow_cards ?? 0,
-    red_cards:          raw.red_cards ?? 0,
-    fouls_committed:    raw.fouls_committed ?? 0,
-    fouls_suffered:     raw.fouls_suffered ?? 0,
-    possession_lost:    raw.possession_lost ?? 0,
-    saves:              raw.saves ?? 0,
-    goals_conceded:     raw.goals_conceded ?? 0,
-    clean_sheets:       0,
-    penalties_saved:    0,
-    long_passes_accurate: 0,
-    long_passes_failed:   0,
-    long_passes_total:    0,
-  };
+  return fromLiveStatsRow(raw, minutes);
 }
 
 // ─── Normalize player_stats row → MatchDerivedStats ───────────────────────────
-// IMPORTANT: mesmas inversões semânticas, nomes de colunas diferentes:
-//   total_passes    = FAILED
-//   total_dribbles  = FAILED
-//   aerial_duels_total  = LOST
-//   ground_duels_total  = LOST
-//   total_duels     = actual total (excepção!)
-//   long_passes_total   = FAILED
+// Convenções das colunas documentadas em src/lib/statFormulas.ts
+// (total_duels também guarda os PERDIDOS, como os demais *_total).
 
 function normalizePlayerStat(ps: Record<string, any>): MatchDerivedStats {
-  const aerLost  = ps.aerial_duels_total ?? 0;
-  const aerWon   = ps.aerial_duels_won ?? 0;
-  const gdLost   = ps.ground_duels_total ?? 0;
-  const gdWon    = ps.ground_duels_won ?? 0;
-  const lpFailed = ps.long_passes_total ?? 0;
-  const lpAcc    = ps.long_passes_accurate ?? 0;
-
-  return {
-    matches:            ps.matches ?? 0,
-    minutes:            ps.minutes ?? 0,
-    goals:              ps.goals ?? 0,
-    assists:            ps.assists ?? 0,
-    shots:              ps.shots ?? 0,
-    shots_on_target:    ps.shots_on_target ?? 0,
-    shots_off_target:   Math.max(0, (ps.shots ?? 0) - (ps.shots_on_target ?? 0) - (ps.shots_blocked ?? 0)),
-    shots_blocked:      ps.shots_blocked ?? 0,
-    shots_on_post:      ps.shots_on_post ?? 0,
-    offsides:           ps.offsides ?? 0,
-    passes_completed:   ps.accurate_passes ?? 0,
-    passes_failed:      ps.total_passes ?? 0,        // total_passes = FAILED
-    progressive_passes: ps.progressive_passes ?? 0,
-    passes_total:       (ps.accurate_passes ?? 0) + (ps.total_passes ?? 0), // progressivos já estão nos certos
-    key_passes:         ps.key_passes ?? 0,
-    chances_created:    ps.chances_created ?? 0,
-    crosses_success:    ps.crosses_success ?? 0,
-    crosses_failed:     ps.crosses_failed ?? 0,
-    ball_actions:       0,
-    dribbles_success:   ps.successful_dribbles ?? 0,
-    dribbles_failed:    ps.total_dribbles ?? 0,      // total_dribbles = FAILED
-    dribbles_total:     (ps.successful_dribbles ?? 0) + (ps.total_dribbles ?? 0),
-    penalties_won:      ps.penalties_won ?? 0,
-    steals:             ps.steals ?? 0,
-    tackles:            ps.tackles ?? 0,
-    interceptions:      ps.interceptions ?? 0,
-    recoveries:         ps.recoveries ?? 0,
-    clearances:         ps.clearances ?? 0,
-    blocked_shots:      ps.shots_blocked ?? 0,
-    was_dribbled:       ps.times_dribbled_past ?? 0,
-    duels_won:          ps.duels_won ?? 0,
-    duels_total:        ps.total_duels ?? 0,         // total_duels = actual total
-    aerial_duels_won:   aerWon,
-    aerial_duels_total: aerWon + aerLost,            // aerial_duels_total = LOST → derive real
-    ground_duels_won:   gdWon,
-    ground_duels_total: gdWon + gdLost,             // ground_duels_total = LOST → derive real
-    yellow_cards:       ps.yellow_cards ?? 0,
-    red_cards:          ps.red_cards ?? 0,
-    fouls_committed:    ps.fouls_committed ?? 0,
-    fouls_suffered:     ps.fouls_drawn ?? 0,        // fouls_drawn em player_stats = sofridas
-    possession_lost:    ps.possession_lost ?? 0,
-    saves:              ps.saves ?? 0,
-    goals_conceded:     ps.goals_conceded ?? 0,
-    clean_sheets:       ps.clean_sheets ?? 0,
-    penalties_saved:    ps.penalties_saved ?? 0,
-    long_passes_accurate: lpAcc,
-    long_passes_failed:   lpFailed,                 // long_passes_total = FAILED
-    long_passes_total:    lpAcc + lpFailed,
-  };
+  return fromPlayerStatsRow(ps);
 }
 
 // ─── Empty MatchDerivedStats ───────────────────────────────────────────────────

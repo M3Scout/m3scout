@@ -23,6 +23,7 @@
  */
 
 import { calculateMinutesPlayed, type MatchPlayerMinutesInput, type MatchContextInput } from "./minutesPlayed";
+import { percentOf } from "@/lib/statFormulas";
 
 // Raw stats from match_player_stats table
 export interface RawMatchStats {
@@ -91,9 +92,7 @@ function safe(val: number | undefined | null): number {
  * NUNCA retorna > 100
  */
 export function calculatePercentage(success: number, total: number): number {
-  if (total <= 0) return 0;
-  const pct = Math.round((success / total) * 100);
-  return Math.min(pct, 100); // Cap at 100%
+  return percentOf(success, total); // fonte única: src/lib/statFormulas.ts
 }
 
 /**

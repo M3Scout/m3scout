@@ -24,6 +24,7 @@
  */
 
 import type { PlayerStats } from "./playerStats";
+import { percentOf } from "@/lib/statFormulas";
 
 /**
  * Normalized player stats with guaranteed consistent totals
@@ -58,9 +59,7 @@ function safe(val: number | undefined | null): number {
  * NUNCA retorna > 100
  */
 export function calculatePercentage(success: number, total: number): number {
-  if (total <= 0) return 0;
-  const pct = Math.round((success / total) * 100);
-  return Math.min(pct, 100); // Cap at 100%
+  return percentOf(success, total); // fonte única: src/lib/statFormulas.ts
 }
 
 /**
