@@ -249,7 +249,8 @@ export function LiveStatsPanel({ events, className, currentHalf }: LiveStatsPane
     const totalShots = shotsOff + totalShotsOnTarget;
     
     // Passes - REGRA: total = success + failed
-    const passSuccess = getValue("pass_success");
+    // progressivo também é passe certo (mesma regra do banco: apply_event_stats)
+    const passSuccess = getValue("pass_success") + getValue("progressive_pass");
     const passFailed = getValue("pass_total"); // pass_total event = failed passes
     const passTotal = passSuccess + passFailed;
     // REGRA: percentage = (success / total) * 100, capped at 100%

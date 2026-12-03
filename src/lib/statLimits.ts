@@ -60,6 +60,7 @@ export const SEASON_STAT_LIMITS: Record<string, StatLimit> = {
   interceptions: { min: 0, max: 1000, label: "Interceptações" },
   recoveries: { min: 0, max: 2000, label: "Recuperações" },
   clearances: { min: 0, max: 1000, label: "Cortes" },
+  blocked_shots: { min: 0, max: 500, label: "Chutes Bloqueados" },
   duels_won: { min: 0, max: 2000, label: "Duelos Ganhos" },
   total_duels: { min: 0, max: 2000, label: "Duelos Totais" },
   ground_duels_won: { min: 0, max: 2000, label: "Duelos Solo Ganhos" },

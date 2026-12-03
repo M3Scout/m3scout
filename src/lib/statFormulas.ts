@@ -20,6 +20,8 @@
  *    ground_duels_total   = duelos no chão PERDIDOS
  *    aerial_duels_total   = duelos aéreos PERDIDOS
  *    shots                = TOTAL de finalizações (no gol + fora + bloqueadas)
+ *    shots_blocked        = finalizações DO JOGADOR que foram bloqueadas (ataque)
+ *    blocked_shots        = chutes DO ADVERSÁRIO bloqueados pelo jogador (defesa)
  *
  *  match_player_stats (scout ao vivo, por partida)
  *    passes_total         = passes ERRADOS
@@ -98,7 +100,7 @@ export function fromPlayerStatsRow(ps: Row): MatchDerivedStats {
     interceptions: count(r.interceptions),
     recoveries: count(r.recoveries),
     clearances: count(r.clearances),
-    blocked_shots: blocked,
+    blocked_shots: count(r.blocked_shots),
     was_dribbled: count(r.times_dribbled_past),
     duels_won: count(r.duels_won),
     duels_total: pairTotal(r.duels_won, r.total_duels),

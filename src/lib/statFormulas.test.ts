@@ -73,6 +73,12 @@ describe("fromPlayerStatsRow (player_stats)", () => {
     expect(hilton.aerial_duels_total).toBe(3);
   });
 
+  it("bloqueio defensivo vem de blocked_shots, não das finalizações bloqueadas", () => {
+    const r = fromPlayerStatsRow({ shots: 9, shots_on_target: 2, shots_blocked: 3, blocked_shots: 1 });
+    expect(r.shots_blocked).toBe(3);
+    expect(r.blocked_shots).toBe(1);
+  });
+
   it("linha vazia ou nula não quebra", () => {
     expect(fromPlayerStatsRow(null).passes_total).toBe(0);
     expect(fromPlayerStatsRow({}).shots_off_target).toBe(0);

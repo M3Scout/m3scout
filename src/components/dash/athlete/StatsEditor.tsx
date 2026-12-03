@@ -38,7 +38,7 @@ const OUTFIELD: Group[] = [
     ["s", "fouls_drawn", "Faltas sofridas"], ["s", "possession_lost", "Bolas perdidas"],
   ]],
   ["Defesa", "#6E8BFF", "shield", "Recuperação, duelos e disciplina", [
-    ["s", "steals", "Roubadas de bola"], ["s", "tackles", "Desarmes"], ["s", "interceptions", "Interceptações"], ["s", "clearances", "Cortes"],
+    ["s", "steals", "Roubadas de bola"], ["s", "tackles", "Desarmes"], ["s", "interceptions", "Interceptações"], ["s", "clearances", "Cortes"], ["s", "blocked_shots", "Chutes bloqueados", "Finalização do adversário bloqueada pelo jogador"],
     ["s", "recoveries", "Recuperações"], ["s", "times_dribbled_past", "Dribles sofridos"],
     ["c", "Duelos no chão", [["ground_duels_won", "Ganhos"], ["ground_duels_total", "Perdidos"]], "Aproveitamento", "ground_duels_won"],
     ["c", "Duelos aéreos", [["aerial_duels_won", "Ganhos"], ["aerial_duels_total", "Perdidos"]], "Aproveitamento", "aerial_duels_won"],
@@ -56,7 +56,7 @@ const STAT_KEYS = [
   "duels_won", "total_duels", "ground_duels_won", "ground_duels_total", "chances_created", "key_passes", "shots", "shots_on_target", "shots_blocked",
   "saves_inside_box", "punches", "high_claims", "successful_runs_out", "total_runs_out", "fouls_committed", "fouls_drawn", "offsides",
   "clearances", "times_dribbled_past", "possession_lost", "long_passes_accurate", "long_passes_total", "successful_dribbles",
-  "total_dribbles", "crosses_success", "crosses_failed", "progressive_passes", "shots_on_post",
+  "total_dribbles", "crosses_success", "crosses_failed", "progressive_passes", "shots_on_post", "blocked_shots",
 ];
 
 export interface SRow {

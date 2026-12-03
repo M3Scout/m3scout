@@ -47,6 +47,8 @@ export interface LiveStatGroup {
   clearances: number;
   recoveries: number;
   times_dribbled_past: number;
+  /** chutes do adversário bloqueados pelo jogador (ação defensiva) */
+  blocked_shots: number;
   duels_won: number;
   total_duels: number;
   aerial_duels_won: number;
@@ -86,6 +88,7 @@ export function liveStatToScoutValues(g: LiveStatGroup): Record<string, number> 
     clearances: g.clearances,
     recoveries: g.recoveries,
     times_dribbled_past: g.times_dribbled_past,
+    blocked_shots: g.blocked_shots,
     duels_won: g.duels_won,
     total_duels: g.total_duels,
     aerial_duels_won: g.aerial_duels_won,
@@ -123,7 +126,7 @@ export async function loadStatsEditorData(playerId: string) {
         crosses_success, crosses_failed,
         dribbles_success, dribbles_total,
         fouls_committed, fouls_suffered, possession_lost,
-        tackles, interceptions, clearances, recoveries, was_dribbled,
+        tackles, interceptions, clearances, recoveries, was_dribbled, blocked_shots,
         duels_won, duels_total, aerial_duels_won, aerial_duels_total,
         yellow_cards, red_cards, saves, goals_conceded,
         matches!inner (
@@ -227,7 +230,7 @@ export async function loadStatsEditorData(playerId: string) {
         crosses_success: 0, crosses_failed: 0,
         successful_dribbles: 0, total_dribbles: 0,
         fouls_committed: 0, fouls_drawn: 0, possession_lost: 0,
-        penalties_won: 0, steals: 0, tackles: 0, interceptions: 0, clearances: 0, recoveries: 0, times_dribbled_past: 0,
+        penalties_won: 0, steals: 0, tackles: 0, interceptions: 0, clearances: 0, recoveries: 0, times_dribbled_past: 0, blocked_shots: 0,
         duels_won: 0, total_duels: 0,
         aerial_duels_won: 0, aerial_duels_total: 0,
         ground_duels_won: 0, ground_duels_total: 0,
@@ -272,6 +275,7 @@ export async function loadStatsEditorData(playerId: string) {
     g.clearances += statRow.clearances ?? 0;
     g.recoveries += statRow.recoveries ?? 0;
     g.times_dribbled_past += statRow.was_dribbled ?? 0;
+    g.blocked_shots += statRow.blocked_shots ?? 0;
     // duels_won/total in match_player_stats = all duels (ground + aerial combined)
     g.duels_won += statRow.duels_won ?? 0;
     g.total_duels += statRow.duels_total ?? 0;
