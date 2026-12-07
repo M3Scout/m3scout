@@ -171,6 +171,9 @@ export default defineConfig(({ mode }) => ({
       },
     }),
   ].filter(Boolean),
+  // Produção: remove console.log/info/debug do bundle (ruído e vazamento de
+  // detalhes internos no navegador). console.warn/error continuam.
+  esbuild: mode === "production" ? { pure: ["console.log", "console.info", "console.debug"] } : undefined,
   build: {
     // Target modern browsers for smaller output
     target: "es2020",
