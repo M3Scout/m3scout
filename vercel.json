@@ -1,6 +1,32 @@
 {
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/atleta/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|SkypeUriPreview|redditbot|Applebot|Embedly).*"
+        }
+      ],
+      "destination": "/api/og-player?slug=:slug"
+    },
+    {
+      "source": "/players/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|SkypeUriPreview|redditbot|Applebot|Embedly).*"
+        }
+      ],
+      "destination": "/api/og-player?slug=:slug"
+    },
+    {
       "source": "/((?!assets|images|favicon|robots|manifest|.*\\..*).*)",
       "destination": "/index.html"
     }
