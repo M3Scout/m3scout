@@ -2,7 +2,27 @@
  * Sitemap dinâmico do site público — servido em /sitemap.xml (ver vercel.json).
  * Páginas fixas + atletas publicados (public_players_safe) + notícias publicadas.
  */
-import { SITE_URL, escapeHtml, rest } from "./_public";
+// Helpers embutidos: o Node do Vercel (ESM) não resolve import relativo sem extensão.
+/**
+ * Valores PÚBLICOS do Supabase (os mesmos do .env versionado e do bundle do
+ * site) para as funções do Vercel em /api, que não leem o .env do Vite.
+ * As leituras passam pelo RLS e pelas views públicas — nada sensível aqui.
+ */
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://httxbfcvzknyncprzcuy.supabase.co";
+const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_A8Dy22KjjC5kwTY0gkJMCQ_qOlUpsQX";
+const SITE_URL = "https://www.m3agency.com.br";
+
+/** GET no PostgREST com a chave pública */
+async function rest<T>(pathAndQuery: string): Promise<T> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${pathAndQuery}`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+  });
+  if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
+  return (await res.json()) as T;
+}
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 
 const STATIC_PAGES: [path: string, changefreq: string, priority: string][] = [
   ["/", "weekly", "1.0"],
