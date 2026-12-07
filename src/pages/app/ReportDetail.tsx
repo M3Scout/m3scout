@@ -138,7 +138,7 @@ const { user } = useAuth();
         }
 
         // Fetch scout profile separately to avoid FK relationship issues
-        let scoutProfile = null;
+        let scoutProfile: { full_name: string | null } | null = null;
         if (reportRow.scout_id) {
           const { data: profileData } = await supabase
             .from("profiles")

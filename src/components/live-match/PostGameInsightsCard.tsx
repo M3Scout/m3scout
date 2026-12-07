@@ -106,7 +106,7 @@ function HeatmapCard({ player, analysis, matchId, seasonYear }: HeatmapCardProps
     playerId: player.player_id,
     seasonYear,
     currentMatchId: matchId,
-    playerPosition: player.player?.position,
+    playerPosition: player.player?.position ?? "",
     enabled: !!player.player,
   });
 
@@ -271,7 +271,7 @@ function PlayerSummaryRow({ player, analysis, matchId, seasonYear, playerEvents,
     playerId: player.player_id,
     seasonYear,
     currentMatchId: matchId,
-    playerPosition: player.player?.position,
+    playerPosition: player.player?.position ?? "",
     enabled: !!player.player,
   });
 

@@ -503,7 +503,7 @@ function RadarChartSvg({ data, size = 180 }: { data: { label: string; score: num
   const angleSlice = (Math.PI * 2) / data.length;
 
   // Generate grid lines
-  const gridLines = [];
+  const gridLines: React.ReactElement[] = [];
   for (let level = 1; level <= levels; level++) {
     const r = (maxRadius / levels) * level;
     const points = data.map((_, i) => {

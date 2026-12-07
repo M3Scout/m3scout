@@ -7,6 +7,7 @@ import { Ic } from "../../icons";
 import { D, Line, MES, NoData, Sh, Sheet, dBR, dLong, money, moneyFull, todayISO, useArm } from "../shared";
 import { useMarketHistory } from "../AthleteProfile";
 import type { Athlete } from "../types";
+import { sqlNull } from "@/lib/rpcArgs";
 
 /* ---------- Valor de mercado ---------- */
 type Entry = { id: string; value: number; currency: string; note: string | null; source: string | null; recorded_at: string };
@@ -36,7 +37,7 @@ export function MarketTab({ p, onChange }: { p: Athlete; onChange: () => void })
     setSaving(true);
     const { error } = await supabase.rpc("update_player_market_value", {
       p_player_id: p.id, p_value: v, p_currency: String(fd.get("cur")),
-      p_note: String(fd.get("n") || "") || null, p_source: String(fd.get("src") || "") || null,
+      p_note: sqlNull(String(fd.get("n") || "") || null), p_source: sqlNull(String(fd.get("src") || "") || null),
       p_recorded_at: new Date(String(fd.get("d"))).toISOString(),
     });
     setSaving(false);

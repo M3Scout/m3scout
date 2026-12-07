@@ -589,7 +589,7 @@ function LiveMatchGameInner({ matchId }: { matchId: string }) {
         {hookDebugFlags.header && !isDraft && (
           <GameScoreboard
             matchId={matchId}
-            teamName={match.team_name_display}
+            teamName={match.team_name_display ?? undefined}
             opponentName={match.opponent_name}
             competitionName={competitionName}
             venue={match.venue}

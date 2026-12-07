@@ -321,7 +321,7 @@ export function EventDistributionChart({
                 stroke="transparent"
                 dot={(props) => {
                   const { cx, cy, payload } = props;
-                  if (payload.total === 0) return null;
+                  if (payload.total === 0) return <g key={`dot-${cx}`} />;
                   return (
                     <circle
                       cx={cx}

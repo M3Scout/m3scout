@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { rebuildSingleMatchRatings } from "@/lib/rebuildMatchRatings";
+import { sqlNull } from "@/lib/rpcArgs";
 
 // Types
 export type MatchStatus = "draft" | "live" | "finished" | "applied";
@@ -942,7 +943,7 @@ export function useLiveMatch(matchId: string) {
     mutationFn: async (params: { eventId: string; reason?: string }) => {
       const { data, error } = await supabase.rpc("void_live_event", {
         p_event_id: params.eventId,
-        p_reason: params.reason || null,
+        p_reason: sqlNull(params.reason || null),
       });
 
       if (error) throw error;

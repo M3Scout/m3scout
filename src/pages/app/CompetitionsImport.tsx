@@ -90,14 +90,16 @@ const CompetitionsImport = () => {
           }
 
           // Upsert by unique key
-          const { data: existingArr } = await supabase
+          // division/phase podem ser NULL: "= NULL" nunca casa no Postgres,
+          // então usamos IS NULL (antes a busca falhava e a competição duplicava)
+          let existingQuery = supabase
             .from('competitions')
             .select('id')
             .eq('country', country)
-            .eq('name', name)
-            .eq('division', division)
-            .eq('phase', phase)
-            .limit(1);
+            .eq('name', name);
+          existingQuery = division === null ? existingQuery.is('division', null) : existingQuery.eq('division', division);
+          existingQuery = phase === null ? existingQuery.is('phase', null) : existingQuery.eq('phase', phase);
+          const { data: existingArr } = await existingQuery.limit(1);
 
           const existing = Array.isArray(existingArr) ? existingArr[0] ?? null : null;
 

@@ -10,6 +10,7 @@ import { DeletePlayerDialog } from "@/components/players/DeletePlayerDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Ic } from "../icons";
 import { Bar, Head, Od, PosPill, Seg, View, fmt, shortPos } from "../ui";
+import { sqlNull } from "@/lib/rpcArgs";
 
 /* =====================================================================
    Atletas — design de painel.html, dados e ações da tela anterior
@@ -79,7 +80,7 @@ function AgencyImpact() {
     queryKey: ["agency-impact-stats", year === "all" ? "all" : Number(year)],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_agency_impact_stats", { p_season_year: year === "all" ? null : Number(year) });
+      const { data, error } = await supabase.rpc("get_agency_impact_stats", { p_season_year: sqlNull(year === "all" ? null : Number(year)) });
       if (error) throw error;
       return data as unknown as Impact;
     },

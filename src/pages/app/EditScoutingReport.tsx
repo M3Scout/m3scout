@@ -246,6 +246,7 @@ const EditScoutingReport = () => {
         recommendation: data.recommendation || null,
       };
 
+      if (!id) throw new Error("Relatório sem identificador na URL");
       const { error } = await supabase
         .from("scouting_reports")
         .update(reportData)

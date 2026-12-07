@@ -836,9 +836,9 @@ export default function GoalsMonitor({ playerIdFilter }: { playerIdFilter?: stri
                 {selectedGoal.player?.photo_url ? (
                   <img
                     src={getOptimizedImageUrl(selectedGoal.player.photo_url, { width: 400, quality: 85, format: "avif" }) || selectedGoal.player.photo_url || ""}
-                    alt={selectedGoal.player.full_name}
+                    alt={selectedGoal.player?.full_name ?? ""}
                     className="w-14 h-14 rounded-full object-cover object-center" width={400} height={400}
-                    onError={e => { if (selectedGoal.player.photo_url) (e.target as HTMLImageElement).src = selectedGoal.player.photo_url; }}
+                    onError={e => { const url = selectedGoal.player?.photo_url; if (url) (e.target as HTMLImageElement).src = url; }}
                     loading="lazy" decoding="async"
                   />
                 ) : (
@@ -928,9 +928,9 @@ export default function GoalsMonitor({ playerIdFilter }: { playerIdFilter?: stri
                 {selectedGoal.player?.photo_url ? (
                   <img
                     src={getOptimizedImageUrl(selectedGoal.player.photo_url, { width: 400, quality: 85, format: "avif" }) || selectedGoal.player.photo_url || ""}
-                    alt={selectedGoal.player.full_name}
+                    alt={selectedGoal.player?.full_name ?? ""}
                     className="w-14 h-14 rounded-full object-cover object-center" width={400} height={400}
-                    onError={e => { if (selectedGoal.player.photo_url) (e.target as HTMLImageElement).src = selectedGoal.player.photo_url; }}
+                    onError={e => { const url = selectedGoal.player?.photo_url; if (url) (e.target as HTMLImageElement).src = url; }}
                     loading="lazy" decoding="async"
                   />
                 ) : (

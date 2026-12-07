@@ -17,7 +17,7 @@ const NewsDetail = () => {
       const { data, error } = await supabase
         .from("news_articles")
         .select("*")
-        .eq("slug", slug)
+        .eq("slug", slug ?? "")
         .eq("status", "published")
         .limit(1);
       

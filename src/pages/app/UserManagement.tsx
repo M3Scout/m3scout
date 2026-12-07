@@ -255,7 +255,7 @@ export default function UserManagement() {
         if (rolesError) throw rolesError;
 
         const userIds = [...new Set(rolesData?.map(r => r.user_id) || [])];
-        const playerIds = [...new Set(rolesData?.map(r => r.linked_player_id).filter(Boolean) || [])];
+        const playerIds = [...new Set(rolesData?.map(r => r.linked_player_id).filter((x): x is string => !!x) || [])];
 
         if (userIds.length === 0) {
           setUsers([]);
@@ -301,11 +301,11 @@ export default function UserManagement() {
             usersMap.set(role.user_id, {
               user_id: role.user_id,
               email: profile?.full_name || role.user_id.slice(0, 8) + "...",
-              full_name: profile?.full_name,
+              full_name: profile?.full_name ?? null,
               role: role.role as AppRole,
               is_owner: role.is_owner ?? false,
               status: role.status ?? "active",
-              last_login_at: profile?.last_login_at,
+              last_login_at: profile?.last_login_at ?? null,
               linked_player_id: role.linked_player_id ?? null,
               linked_player_name: role.linked_player_id ? playersMap.get(role.linked_player_id) : null,
               permissions: perms ? {

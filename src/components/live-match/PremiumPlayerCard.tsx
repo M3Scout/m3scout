@@ -86,8 +86,9 @@ interface PremiumPlayerCardProps {
   currentMinute?: number;
   currentPeriod?: number;
   displayMinute?: string;
-  onAddEvent: (eventType: MatchEventType) => void;
-  onUndo: () => void;
+  /** ausente para quem só pode ver (papel atleta): o card não registra eventos */
+  onAddEvent?: (eventType: MatchEventType) => void;
+  onUndo?: () => void;
   onVoidLastEvent?: (eventType: MatchEventType) => void;
   onPlayerEnter?: (matchPlayerId: string) => void;
   onPlayerExit?: (matchPlayerId: string) => void;
@@ -133,7 +134,7 @@ export function PremiumPlayerCard({
   // CRITICAL: useCallback MUST be called before any early returns to maintain stable hook count
   // This prevents React error #310 when switching between MobilePlayerCard and PremiumPlayerCard
   const handleAddEventWithSound = useCallback((eventType: MatchEventType) => {
-    if (!player) return;
+    if (!player || !onAddEvent) return;
     if (soundEnabled) playSound(getSoundForEvent(eventType));
     setLastEvent(eventType);
     setTimeout(() => setLastEvent(null), 1000);
@@ -349,7 +350,7 @@ export function PremiumPlayerCard({
                         <DropdownMenuSeparator />
                         {matchPlayer.started ? (
                           <DropdownMenuItem 
-                            onClick={() => onUpdateStarterStatus(matchPlayer.id, false)}
+                            onClick={() => onUpdateStarterStatus?.(matchPlayer.id, false)}
                             className="text-amber-400 focus:text-amber-400 focus:bg-amber-500/10"
                           >
                             <UserMinus className="w-4 h-4 mr-2" />
@@ -357,7 +358,7 @@ export function PremiumPlayerCard({
                           </DropdownMenuItem>
                         ) : (
                           <DropdownMenuItem 
-                            onClick={() => onUpdateStarterStatus(matchPlayer.id, true)}
+                            onClick={() => onUpdateStarterStatus?.(matchPlayer.id, true)}
                             className="text-emerald-400 focus:text-emerald-400 focus:bg-emerald-500/10"
                           >
                             <UserCheck className="w-4 h-4 mr-2" />

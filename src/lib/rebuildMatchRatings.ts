@@ -9,6 +9,7 @@
  */
 
 import { supabase } from "@/integrations/supabase/client";
+import { sqlNull } from "@/lib/rpcArgs";
 
 export interface RebuildResult {
   match_player_stats_id: string;
@@ -33,7 +34,7 @@ export async function rebuildMatchRatings(matchId: string | null = null): Promis
 }> {
   try {
     const { data, error } = await supabase.rpc('rebuild_match_ratings', {
-      p_match_id: matchId
+      p_match_id: sqlNull(matchId)
     });
 
     if (error) {

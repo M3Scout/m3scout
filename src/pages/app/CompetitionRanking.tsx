@@ -83,7 +83,8 @@ const CompetitionRanking = () => {
       .order("name", { ascending: true });
 
     if (data) {
-      setCompetitions(data);
+      // is_active é anulável no banco; NULL já era tratado como inativo
+      setCompetitions(data.map((c) => ({ ...c, is_active: c.is_active ?? false })));
     }
     if (error) {
       console.error("Error fetching competitions:", error);

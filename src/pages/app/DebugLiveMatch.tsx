@@ -197,10 +197,10 @@ export default function DebugLiveMatch() {
                     </Badge>
                     {log.c && (
                       <div className="text-xs font-mono text-muted-foreground truncate flex-1">
-                        {log.c.matchId && <span className="text-primary">match:{String(log.c.matchId).slice(0, 8)}</span>}
-                        {log.c.eventType && <span className="ml-2">{String(log.c.eventType)}</span>}
-                        {log.c.errorCode && <span className="ml-2 text-destructive">code:{String(log.c.errorCode)}</span>}
-                        {log.c.errorMessage && <span className="ml-2 text-destructive">{String(log.c.errorMessage).slice(0, 50)}</span>}
+                        {!!log.c.matchId && <span className="text-primary">match:{String(log.c.matchId).slice(0, 8)}</span>}
+                        {!!log.c.eventType && <span className="ml-2">{String(log.c.eventType)}</span>}
+                        {!!log.c.errorCode && <span className="ml-2 text-destructive">code:{String(log.c.errorCode)}</span>}
+                        {!!log.c.errorMessage && <span className="ml-2 text-destructive">{String(log.c.errorMessage).slice(0, 50)}</span>}
                       </div>
                     )}
                   </div>

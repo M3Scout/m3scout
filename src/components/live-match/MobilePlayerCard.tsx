@@ -81,8 +81,9 @@ interface MobilePlayerCardProps {
   currentMinute?: number;
   currentPeriod?: number;
   displayMinute?: string;
-  onAddEvent: (eventType: MatchEventType) => void;
-  onUndo: () => void;
+  /** ausente para quem só pode ver (papel atleta): o card não registra eventos */
+  onAddEvent?: (eventType: MatchEventType) => void;
+  onUndo?: () => void;
   onVoidLastEvent?: (eventType: MatchEventType) => void;
   onPlayerEnter?: (matchPlayerId: string) => void;
   onPlayerExit?: (matchPlayerId: string) => void;
@@ -146,6 +147,7 @@ export function MobilePlayerCard({
       }
     }
 
+    if (!onAddEvent) return; // somente leitura
     setIsSubmitting(true);
     
     if (soundEnabled) playSound(getSoundForEvent(eventType));
@@ -157,7 +159,7 @@ export function MobilePlayerCard({
       description: matchStatus === "draft" ? "Pendente até iniciar o jogo" : undefined,
       action: {
         label: "Desfazer",
-        onClick: () => onUndo(),
+        onClick: () => onUndo?.(),
       },
       duration: 3000,
     });
@@ -443,7 +445,7 @@ export function MobilePlayerCard({
                         size="sm"
                         className="flex-1 h-9 rounded-lg text-amber-400 hover:bg-amber-500/10"
                         onClick={() => { 
-                          onUpdateStarterStatus(matchPlayer.id, false); 
+                          onUpdateStarterStatus?.(matchPlayer.id, false); 
                           setShowOptions(false); 
                         }}
                       >
@@ -456,7 +458,7 @@ export function MobilePlayerCard({
                         size="sm"
                         className="flex-1 h-9 rounded-lg text-emerald-400 hover:bg-emerald-500/10"
                         onClick={() => { 
-                          onUpdateStarterStatus(matchPlayer.id, true); 
+                          onUpdateStarterStatus?.(matchPlayer.id, true); 
                           setShowOptions(false); 
                         }}
                       >
@@ -471,7 +473,7 @@ export function MobilePlayerCard({
                     variant="ghost"
                     size="sm"
                     className="flex-1 h-9 rounded-lg text-zinc-300 hover:bg-zinc-700/50"
-                    onClick={() => { onUndo(); setShowOptions(false); }}
+                    onClick={() => { onUndo?.(); setShowOptions(false); }}
                     disabled={isDraft}
                   >
                     <Undo2 className="w-4 h-4 mr-1.5" />
